@@ -1,4 +1,5 @@
-Project outline 
-I have my own idea, I would like to get information on ski pass prices over the years. 
-My question would be someting in line of. "Are we being scam or is it the resorts growth that they need to finance or just inflation."
-I would take the prices from webarchive, put them into pandas visualize it.
+Project Proposal: What Drives Ski Pass Prices Across Years?
+Ski pass prices have risen noticeably over time, raising the question of whether resorts simply adjust for inflation,
+charge more when resorts grow larger (such as more piste kilometers or lifts), 
+or raise prices above inflation due to growing demand. Research question: How much of the multi-year change in adult single-day ski pass prices across resorts is explained by general inflation (CPI) and resort size growth versus real price increases driven by demand?
+I will combine ski pass prices, resort size metrics, CPI, and demand indicators, validating and merging tables carefully in Python. To learn a new technique, I will build interactive Plotly visualizations comparing price, size, and inflation trends.
