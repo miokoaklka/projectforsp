@@ -73,7 +73,7 @@ def scrape_tariffs(url):
         if days and adults is not None:
           rows_data.append({
               "days": days,
-              "adults_eur": adults,
+              "Adults": adults,
               "teens_eur": teens,
               "kids_eur": kids,
           })

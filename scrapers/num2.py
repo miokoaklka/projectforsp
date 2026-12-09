@@ -378,22 +378,6 @@ def scraper20252026():
   if html:
     soup = BeautifulSoup(html, "html.parser")
     tables = soup.find_all("table")
-    t1=tables[0]
-    for r_idx, tr in enumerate(t1.find_all("tr")):
-      cols = [c.get_text(" ", strip=True) for c in tr.find_all(["th", "td"])]
-      
-      if len(cols)>2:
-        rows.append({
-            "days": cols[0],
-            "adults_eur": cols[1],
-            "teens_eur": cols[2],
-            "kids_eur": cols[3],
-        })
-    
-  
-  if html:
-    soup = BeautifulSoup(html, "html.parser")
-    tables = soup.find_all("table")
     t1=tables[1]
     for r_idx, tr in enumerate(t1.find_all("tr")):
       cols = [c.get_text(" ", strip=True) for c in tr.find_all(["th", "td"])]
@@ -406,8 +390,6 @@ def scraper20252026():
             "kids_eur": cols[3],
         })
     df=pd.DataFrame(rows)
-  
-  
   if not df.empty:
     df.to_csv("zillertal_superskipass_20252026.csv", index=False)
 
