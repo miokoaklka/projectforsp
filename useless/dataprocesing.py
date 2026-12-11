@@ -1,29 +1,13 @@
-import re
+from pathlib import Path
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 
-# 1. Load your cleaned dataset
-df = pd.read_csv("zilertalpricesformated.csv")
+base_dir = Path(__file__).parent
 
-# 2. Keep only 3, 6, and 12 days, set 'days' as index, and drop empty columns (like col S)
-sub = (
-    df[df["days"].isin([3, 6, 12])]
-    .set_index("days")
-    .dropna(axis=1, how="all")
-)
-
-# 3. Transpose so seasons are rows (x-axis) and 3, 6, 12 days are columns (lines)
-plot_df = sub.T
-
-
-
-
-# 5. Convert index to integer start years and filter to start from 2012 (2012/13 onward)
-obs_df = plot_df.copy()
-obs_df.index = [int(re.search(r"(\d{4})", str(col)).group(1)) for col in obs_df.index]
-obs_df.columns = [f"{int(d)} Days" for d in obs_df.columns]
-obs_df = obs_df.loc[2012:]
+# 1. Load cleaned Zillertal dataset and select 3, 6, and 12 day passes from 2012/13 onward
+df = pd.read_csv(base_dir.parent / "zillertal_merged.csv")
+obs_df = df.set_index("year").loc[2012:, ["3 Days", "6 Days", "12 Days"]]
 
 # 6. Compute YoY % price change across consecutive seasons (first step: 2012/13 -> 2013/14)
 pct_change = obs_df.pct_change().dropna() * 100
@@ -81,5 +65,5 @@ for i in range(len(corr_matrix)):
 
 plt.colorbar(im, ax=ax2, fraction=0.046, pad=0.04, label="Pearson r")
 plt.tight_layout()
-plt.savefig("zillertal_from_2012.png", dpi=200, bbox_inches="tight")
+plt.savefig(base_dir / "zillertal_from_2012.png", dpi=200, bbox_inches="tight")
 plt.show()

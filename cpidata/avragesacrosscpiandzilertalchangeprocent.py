@@ -1,40 +1,22 @@
 from pathlib import Path
-import re
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 
-# 1. Locate and load Zillertal ski pass prices
-for candidate in [
-    Path("zilertalpricesformated.csv"),
-    Path("../zilertalpricesformated.csv"),
-    Path("../vizualization/zilertalpricesformated.csv"),
-]:
-    if candidate.exists():
-        csv_path = candidate
-        break
-else:
-    raise FileNotFoundError("Could not find zilertalpricesformated.csv")
+base_dir = Path(__file__).parent
 
-df = pd.read_csv(csv_path)
-sub = df[df["days"].isin([3, 6, 12])].set_index("days").dropna(axis=1, how="all")
-plot_df = sub.T
-
-
-
-obs_df = plot_df.copy()
-obs_df.index = [int(re.search(r"(\d{4})", str(col)).group(1)) for col in obs_df.index]
-obs_df.columns = [f"{int(d)} Days" for d in obs_df.columns]
-obs_df = obs_df.loc[2012:]
+# 1. Load cleaned Zillertal ski pass prices (2012/13 onward)
+df = pd.read_csv(base_dir.parent / "zillertal_merged.csv")
+obs_df = df.set_index("year").loc[2012:, ["3 Days", "6 Days", "12 Days"]]
 
 # 2. Load the two CPI files and verify unique year keys
-at_cpi = pd.read_csv("austria_cpi.csv").rename(columns={"cpi": "Austria_CPI"})
-ez_cpi = pd.read_csv("eurozone_cpi.csv").rename(columns={"cpi": "Eurozone_CPI"})
+at_cpi = pd.read_csv(base_dir / "austria_cpi.csv").rename(columns={"cpi": "Austria_CPI"})
+ez_cpi = pd.read_csv(base_dir / "eurozone_cpi.csv").rename(columns={"cpi": "Eurozone_CPI"})
 assert at_cpi["year"].is_unique and ez_cpi["year"].is_unique
 
 # 3. Merge all three tables on 'year'
 merged = (
-    obs_df.reset_index().rename(columns={"index": "year"})
+    obs_df.reset_index()
     .merge(at_cpi, on="year", how="left", validate="one_to_one")
     .merge(ez_cpi, on="year", how="left", validate="one_to_one")
     .set_index("year")
@@ -108,5 +90,5 @@ ax2.grid(axis="y", linestyle=":", alpha=0.5)
 ax2.legend(frameon=False, fontsize=8.5, loc="upper left")
 
 plt.tight_layout()
-plt.savefig("above_cpi_diagram.png", dpi=200, bbox_inches="tight")
+plt.savefig(base_dir / "above_cpi_diagram.png", dpi=200, bbox_inches="tight")
 plt.show()

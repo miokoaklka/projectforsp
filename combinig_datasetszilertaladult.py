@@ -26,8 +26,9 @@ def cleaner(df, seson):
     return df
 
 
+base_dir = Path(__file__).parent
 frames = []
-folder = Path("/Users/mikolajg/Programming/SP/project/data on skipass prices/zilertalprices")
+folder = base_dir / "data on skipass prices/zilertalprices"
 
 for path in sorted(folder.glob("*.csv")):
     try:
@@ -41,6 +42,31 @@ for path in sorted(folder.glob("*.csv")):
 result = pd.concat(frames, axis=1)
 result.index = result.index.astype(int)
 result = result.sort_index()
-print(result)
 
-result.to_csv("/Users/mikolajg/Programming/SP/project/result.csv")
+# Transpose so each row is one winter season, and extract the 4-digit start year
+prices_by_year = result.T.copy()
+prices_by_year.columns = [f"{d} Days" for d in prices_by_year.columns]
+prices_by_year["year"] = [int(re.search(r"(\d{4})", idx).group(1)) for idx in prices_by_year.index]
+prices_by_year["season"] = [f"{y}/{y + 1}" for y in prices_by_year["year"]]
+
+# Load resort size (piste km & lifts) and winter tourism demand (arrivals & nights)
+size_df = pd.read_csv(base_dir / "scrapers/zillertal_resort_size.csv")[["year", "piste_km", "lifts"]]
+demand_df = pd.read_csv(base_dir / "scrapers/zillertal_winter_tourism.csv")[
+    ["year", "zillertal_winter_arrivals", "zillertal_winter_nights"]
+]
+
+# Merge prices, resort size, and winter demand on 'year'
+merged = (
+    prices_by_year
+    .merge(size_df, on="year", how="left", validate="one_to_one")
+    .merge(demand_df, on="year", how="left", validate="one_to_one")
+)
+
+# Put season, year, size, and demand first, followed by the 1..21 day pass prices
+front_cols = ["season", "year", "piste_km", "lifts", "zillertal_winter_arrivals", "zillertal_winter_nights"]
+price_cols = [f"{d} Days" for d in result.index]
+merged = merged[front_cols + price_cols].sort_values("year").reset_index(drop=True)
+
+print(merged[["season", "year", "piste_km", "lifts", "zillertal_winter_arrivals", "zillertal_winter_nights", "3 Days", "6 Days", "12 Days"]].to_string(index=False))
+
+merged.to_csv(base_dir / "zillertal_merged.csv", index=False)

@@ -133,7 +133,8 @@ def get_season_from_url(url):
     if month >= 8:
         return f"{year}/{year + 1}"
     return f"{year - 1}/{year}"
-urls=["https://web.archive.org/web/20220125041717/https://www.bergfex.at/val-thorens/preise/","https://web.archive.org/web/20161227150329/http://www.bergfex.at/val-thorens/preise/"]
+urls=["https://web.archive.org/web/20220125041717/https://www.bergfex.at/val-thorens/preise/","https://web.archive.org/web/20161227150329/http://www.bergfex.at/val-thorens/preise/",
+      ]
 
 
 for url in urls:
